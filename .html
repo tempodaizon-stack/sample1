@@ -1,0 +1,1479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TURBO AI STUDIO</title>
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+    background: #080a12;
+    color: white;
+    font-family: Arial, sans-serif;
+    min-height: 100vh;
+}
+
+header {
+    background: #111525;
+    padding: 25px;
+    text-align: center;
+    border-bottom: 1px solid #29334b;
+}
+header h1 { color: #00e5ff; font-size: 30px; letter-spacing: 2px; }
+header p { color: #aab4ca; margin-top: 8px; }
+
+.container { max-width: 950px; margin: 30px auto; padding: 15px; }
+
+.card {
+    background: #141a2b;
+    border: 1px solid #29334b;
+    border-radius: 15px;
+    padding: 25px;
+    margin-bottom: 22px;
+}
+
+h2 { color: #00e5ff; margin-bottom: 15px; }
+h3 { color: #cfe9ff; font-size: 15px; margin: 18px 0 4px; }
+p { line-height: 1.6; }
+
+input, textarea, select {
+    width: 100%;
+    padding: 14px;
+    margin: 12px 0;
+    background: #090e1b;
+    color: white;
+    border: 1px solid #39445e;
+    border-radius: 8px;
+}
+input[type="range"] { padding: 0; margin: 8px 0 4px; accent-color: #00c9e8; }
+input[type="checkbox"] { width: auto; margin: 0 8px 0 0; accent-color: #00c9e8; }
+textarea { min-height: 110px; resize: vertical; }
+
+button {
+    padding: 13px 20px;
+    background: #00c9e8;
+    color: #000;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+    margin: 5px 3px;
+}
+button:hover { background: #00a9cc; }
+button:disabled { background: #3a4660; color: #8090aa; cursor: not-allowed; }
+
+.secondary { background: #29334b; color: white; }
+.secondary:hover { background: #39445e; }
+.danger { background: #ff5577; color: #000; }
+.danger:hover { background: #e04464; }
+
+.hidden { display: none !important; }
+
+#loginPage { max-width: 420px; margin: 100px auto; padding: 20px; }
+#loginPage .card { text-align: center; }
+#loginPage input { text-align: center; }
+
+.message {
+    background: #202c42;
+    padding: 15px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    overflow-wrap: anywhere;
+}
+
+video {
+    width: 100%;
+    max-height: 450px;
+    background: black;
+    border-radius: 10px;
+    margin-top: 15px;
+}
+
+.history-item {
+    background: #090e1b;
+    padding: 13px;
+    border-radius: 8px;
+    margin-top: 10px;
+    overflow-wrap: anywhere;
+}
+.history-item small { color: #9eabc2; }
+
+.status { color: #00e5a0; }
+.warn { color: #ffc857; }
+.muted { color: #9eabc2; font-size: 14px; }
+
+/* ---------- Editor ---------- */
+.editor-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 22px;
+    margin-top: 10px;
+}
+.preview-box {
+    background: #000;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 260px;
+    max-height: 520px;
+    overflow: hidden;
+    border: 1px solid #29334b;
+}
+#previewCanvas { max-width: 100%; max-height: 520px; display: block; }
+#sourceVideo { display: none; }
+
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.row label, .control label { font-size: 14px; color: #aab4ca; }
+.control { margin-bottom: 4px; }
+.control .val { float: right; color: #00e5ff; }
+.check { display: flex; align-items: center; margin: 10px 0; font-size: 14px; color: #dbe4f5; }
+
+.player-bar { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin-top: 10px; }
+.player-bar span { color: #aab4ca; font-size: 14px; margin-left: 8px; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.chip {
+    background: #0e3a44;
+    color: #7ff3ff;
+    border-radius: 20px;
+    padding: 5px 12px;
+    font-size: 13px;
+}
+
+.progress { height: 10px; background: #090e1b; border-radius: 6px; overflow: hidden; margin-top: 12px; border: 1px solid #29334b; }
+.progress div { height: 100%; width: 0; background: #00c9e8; transition: width .2s; }
+
+.ai-box {
+    background: #0d1324;
+    border: 1px solid #1f6b78;
+    border-radius: 12px;
+    padding: 6px 16px 16px;
+    margin-top: 16px;
+}
+.ai-box input[type="color"] { height: 46px; padding: 4px; cursor: pointer; }
+.sub-list { max-height: 220px; overflow-y: auto; margin-top: 8px; }
+.sub-row { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; }
+.sub-row small { color: #00e5ff; min-width: 78px; font-size: 12px; }
+.sub-row input { margin: 0; padding: 8px; font-size: 13px; }
+
+.status-line { display: flex; justify-content: space-between; border-bottom: 1px solid #1f2840; padding: 7px 0; }
+
+footer { text-align: center; padding: 25px; color: #71809b; }
+
+@media(max-width: 760px) {
+    .editor-grid { grid-template-columns: 1fr; }
+}
+@media(max-width: 600px) {
+    header h1 { font-size: 23px; }
+    .card { padding: 18px; }
+    .row { grid-template-columns: 1fr; gap: 0; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>⚡ TURBO AI STUDIO</h1>
+    <p>Your Personal AI Video Creation Studio</p>
+</header>
+
+<div id="loginPage">
+    <div class="card">
+        <h2>🔐 Private Access</h2>
+        <p>Enter your password to unlock your studio.</p>
+        <input type="password" id="password" placeholder="Enter password">
+        <button onclick="login()">UNLOCK STUDIO</button>
+        <p id="loginError" style="color:#ff5555;margin-top:12px;"></p>
+    </div>
+</div>
+
+<div id="studio" class="container hidden">
+
+    <div class="message">
+        <strong>Welcome to TURBO AI STUDIO!</strong>
+        <p>Upload a video, use free AI subtitles and background tools, and export a finished video, all inside your browser.</p>
+        <p class="status">Video editing engine is ready.</p>
+    </div>
+
+    <!-- ================= REAL VIDEO EDITOR ================= -->
+    <div class="card">
+        <h2>🎥 Smart Video Editor</h2>
+        <p>Upload a video, type what you want (or use the controls), preview it live, then export.</p>
+
+        <input type="file" id="referenceVideo" accept="video/*">
+
+        <textarea id="editPrompt" placeholder="Example: make it cinematic, vertical for reels, slow motion, add text 'Road Trip 2026', fade in and out"></textarea>
+        <button onclick="applySmartPrompt()">✨ APPLY SMART EDIT</button>
+        <p class="muted">Smart Edit reads keywords in your text: cinematic, black and white, vintage, vivid, warm, cool, dramatic, bright, dark, slow motion, fast, reels / vertical, youtube, square, mute, fade, text '…'</p>
+        <div id="appliedChips" class="chips"></div>
+
+        <div id="editorArea" class="hidden">
+            <div class="editor-grid">
+                <div>
+                    <div class="preview-box">
+                        <canvas id="previewCanvas" width="360" height="640"></canvas>
+                    </div>
+                    <video id="sourceVideo" playsinline></video>
+                    <div class="player-bar">
+                        <button class="secondary" onclick="togglePlay()" id="playBtn">▶ PLAY</button>
+                        <button class="secondary" onclick="restartPreview()">⏮ FROM START</button>
+                        <span id="timeLabel">0.0s / 0.0s</span>
+                    </div>
+
+                    <!-- ===== FREE AI TOOLS ===== -->
+                    <div class="ai-box">
+                        <h3>🤖 AI Auto Subtitles</h3>
+                        <p class="muted">Whisper AI listens to your video and writes timed captions. Runs free in your browser.</p>
+                        <div class="row">
+                            <div>
+                                <label>Spoken language</label>
+                                <select id="subLang">
+                                    <option value="en">English (fast, ~40 MB)</option>
+                                    <option value="hindi">Hindi</option>
+                                    <option value="tamil">Tamil</option>
+                                    <option value="telugu">Telugu</option>
+                                    <option value="bengali">Bengali</option>
+                                    <option value="marathi">Marathi</option>
+                                    <option value="auto">Auto-detect</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label>Subtitles in</label>
+                                <select id="subTask">
+                                    <option value="transcribe">Same language</option>
+                                    <option value="translate">English (translate)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button onclick="generateSubtitles()" id="subBtn">🎙️ GENERATE SUBTITLES</button>
+                        <label class="check"><input type="checkbox" id="showSubs" checked>Show subtitles on video</label>
+                        <p class="muted" id="subStatus"></p>
+                        <div id="subList" class="sub-list"></div>
+                        <button class="secondary hidden" id="srtBtn" onclick="downloadSRT()">⬇ DOWNLOAD .SRT</button>
+
+                        <h3>🧍 AI Background</h3>
+                        <p class="muted">MediaPipe AI finds the person and changes the background, no green screen needed. Works best with people.</p>
+                        <div class="row">
+                            <div>
+                                <label>Background</label>
+                                <select id="bgMode">
+                                    <option value="none">Original</option>
+                                    <option value="blur">Blur background</option>
+                                    <option value="color">Solid colour</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label>Colour</label>
+                                <input type="color" id="bgColor" value="#00c9e8">
+                            </div>
+                        </div>
+                        <p class="muted" id="bgStatus"></p>
+                    </div>
+                </div>
+
+                <div>
+                    <h3>✂️ Trim</h3>
+                    <div class="row">
+                        <div class="control">
+                            <label>Start <span class="val" id="trimStartVal">0.0s</span></label>
+                            <input type="range" id="trimStart" min="0" max="1" step="0.1" value="0">
+                        </div>
+                        <div class="control">
+                            <label>End <span class="val" id="trimEndVal">0.0s</span></label>
+                            <input type="range" id="trimEnd" min="0" max="1" step="0.1" value="1">
+                        </div>
+                    </div>
+
+                    <h3>📐 Format</h3>
+                    <div class="row">
+                        <div>
+                            <label>Aspect ratio</label>
+                            <select id="editRatio">
+                                <option value="original">Original</option>
+                                <option value="9:16">9:16 - Reels / Shorts</option>
+                                <option value="16:9">16:9 - YouTube</option>
+                                <option value="1:1">1:1 - Square</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label>Fit</label>
+                            <select id="fitMode">
+                                <option value="cover">Crop to fill</option>
+                                <option value="blur">Fit with blurred background</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <h3>🎨 Look</h3>
+                    <select id="filterPreset">
+                        <option value="none">No filter</option>
+                        <option value="cinematic">Cinematic</option>
+                        <option value="bw">Black &amp; White</option>
+                        <option value="vintage">Vintage</option>
+                        <option value="vivid">Vivid</option>
+                        <option value="warm">Warm</option>
+                        <option value="cool">Cool</option>
+                        <option value="dramatic">Dramatic</option>
+                    </select>
+                    <div class="control">
+                        <label>Brightness <span class="val" id="brightnessVal">100%</span></label>
+                        <input type="range" id="brightness" min="50" max="150" value="100">
+                    </div>
+                    <div class="control">
+                        <label>Contrast <span class="val" id="contrastVal">100%</span></label>
+                        <input type="range" id="contrast" min="50" max="150" value="100">
+                    </div>
+                    <div class="control">
+                        <label>Saturation <span class="val" id="saturationVal">100%</span></label>
+                        <input type="range" id="saturation" min="0" max="200" value="100">
+                    </div>
+                    <label class="check"><input type="checkbox" id="letterbox">Cinematic black bars</label>
+
+                    <h3>⏩ Speed &amp; Sound</h3>
+                    <div class="row">
+                        <div>
+                            <label>Speed</label>
+                            <select id="speed">
+                                <option value="0.5">0.5x (slow motion)</option>
+                                <option value="0.75">0.75x</option>
+                                <option value="1" selected>1x (normal)</option>
+                                <option value="1.5">1.5x</option>
+                                <option value="2">2x (fast)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label>Output quality</label>
+                            <select id="editQuality">
+                                <option value="720">720p</option>
+                                <option value="1080">1080p</option>
+                                <option value="480">480p (fastest)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <label class="check"><input type="checkbox" id="muteAudio">Remove sound</label>
+                    <label class="check"><input type="checkbox" id="fadeInOut">Fade in &amp; fade out</label>
+
+                    <h3>🔤 Text overlay</h3>
+                    <input type="text" id="overlayText" placeholder="Title text (optional)">
+                    <div class="row">
+                        <div>
+                            <label>Position</label>
+                            <select id="textPos">
+                                <option value="bottom">Bottom</option>
+                                <option value="center">Center</option>
+                                <option value="top">Top</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label>Size</label>
+                            <select id="textSize">
+                                <option value="0.05">Small</option>
+                                <option value="0.07" selected>Medium</option>
+                                <option value="0.1">Large</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <button onclick="exportVideo()" id="exportBtn">🚀 EXPORT VIDEO</button>
+            <button class="danger hidden" onclick="cancelExport()" id="cancelBtn">✖ CANCEL</button>
+            <button class="secondary" onclick="resetEdits()">↺ RESET EDITS</button>
+            <div class="progress"><div id="progressBar"></div></div>
+            <p class="muted" id="exportStatus">Export runs in real time. Keep this tab open while it renders.</p>
+        </div>
+    </div>
+
+    <!-- ================= OUTPUT ================= -->
+    <div class="card">
+        <h2>🎞️ Video Preview</h2>
+        <p>Your exported video appears here. You can also preview any local video file.</p>
+
+        <input type="file" id="previewFile" accept="video/*">
+        <button onclick="previewVideo()">PREVIEW VIDEO</button>
+
+        <video id="outputVideo" controls class="hidden"></video>
+        <br>
+        <a id="downloadLink" class="hidden" download="turbo-video">
+            <button>⬇ DOWNLOAD VIDEO</button>
+        </a>
+    </div>
+
+    <!-- ================= TEXT TO VIDEO (needs AI backend) ================= -->
+    <div class="card">
+        <h2>🎬 Text to Video</h2>
+        <p>Describe the video you want to create. <span class="warn">Creating brand-new video from text needs an AI video API, which isn't connected yet. For now your prompt is saved to History.</span></p>
+
+        <textarea id="textPrompt" placeholder="Example: A cinematic sports car racing through a neon city at night..."></textarea>
+
+        <div class="row">
+            <div>
+                <label>Video quality</label>
+                <select id="quality">
+                    <option>1080p</option>
+                    <option>720p</option>
+                    <option>4K</option>
+                </select>
+            </div>
+            <div>
+                <label>Aspect ratio</label>
+                <select id="ratio">
+                    <option value="9:16">9:16 - Reels / Shorts</option>
+                    <option value="16:9">16:9 - YouTube</option>
+                    <option value="1:1">1:1 - Square</option>
+                </select>
+            </div>
+        </div>
+
+        <button onclick="generateText()">💾 SAVE PROMPT</button>
+    </div>
+
+    <div class="card">
+        <h2>✨ Random AI Video Idea</h2>
+        <p>Let TURBO choose a creative video idea.</p>
+        <button onclick="randomVideo()">CREATE RANDOM IDEA</button>
+        <textarea id="randomPrompt" readonly placeholder="Your random video idea will appear here..."></textarea>
+        <button onclick="saveRandom()">💾 SAVE IDEA</button>
+        <button class="secondary" onclick="useRandomInTextToVideo()">USE IN TEXT TO VIDEO</button>
+    </div>
+
+    <div class="card">
+        <h2>📚 History</h2>
+        <p>Your prompts and exports are saved in this browser.</p>
+        <div id="history"></div>
+        <button class="secondary" onclick="clearHistory()">CLEAR HISTORY</button>
+    </div>
+
+    <div class="card">
+        <h2>⚙️ Studio Status</h2>
+        <div id="statusList"></div>
+    </div>
+
+    <button class="secondary" onclick="logout()">🔒 LOCK STUDIO</button>
+</div>
+
+<footer>
+    TURBO AI STUDIO | Personal Video Creation Platform
+</footer>
+
+<script>
+/* =========================================================
+   LOGIN
+   The real password is no longer written in the code. Only its
+   SHA-256 fingerprint is stored. NOTE: this is still a browser-side
+   lock. For real security use Firebase Auth or Netlify Identity.
+   ========================================================= */
+const PASSWORD_HASH = "58eb0dd988df36c54ae88fcf58afcd0a69944c335d82dfbe68094063f54f4363";
+
+async function sha256(text) {
+    const data = new TextEncoder().encode(text);
+    const hash = await crypto.subtle.digest("SHA-256", data);
+    return Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2, "0")).join("");
+}
+
+async function login() {
+    const password = document.getElementById("password").value;
+    const hash = await sha256(password);
+    if (hash === PASSWORD_HASH) {
+        sessionStorage.setItem("turboUnlocked", "yes");
+        document.getElementById("loginError").textContent = "";
+        showStudio();
+    } else {
+        document.getElementById("loginError").textContent = "Incorrect password!";
+    }
+}
+
+document.getElementById("password").addEventListener("keydown", e => {
+    if (e.key === "Enter") login();
+});
+
+function showStudio() {
+    document.getElementById("loginPage").classList.add("hidden");
+    document.getElementById("studio").classList.remove("hidden");
+    loadHistory();
+    renderStatus();
+}
+
+function logout() {
+    sessionStorage.removeItem("turboUnlocked");
+    document.getElementById("studio").classList.add("hidden");
+    document.getElementById("loginPage").classList.remove("hidden");
+    document.getElementById("password").value = "";
+}
+
+/* =========================================================
+   HISTORY
+   ========================================================= */
+function readHistory() {
+    try { return JSON.parse(localStorage.getItem("turboHistory") || "[]"); }
+    catch (e) { return []; }
+}
+
+function saveHistory(mode, prompt) {
+    let history = readHistory();
+    history.unshift({ mode, prompt, date: new Date().toLocaleString() });
+    history = history.slice(0, 30);
+    try { localStorage.setItem("turboHistory", JSON.stringify(history)); } catch (e) {}
+    loadHistory();
+}
+
+function loadHistory() {
+    const history = readHistory();
+    const container = document.getElementById("history");
+    container.innerHTML = "";
+    if (history.length === 0) {
+        container.innerHTML = "<p class='muted'>No history yet.</p>";
+        return;
+    }
+    history.forEach(item => {
+        const div = document.createElement("div");
+        div.className = "history-item";
+        const title = document.createElement("strong");
+        title.textContent = item.mode;
+        const prompt = document.createElement("p");
+        prompt.textContent = item.prompt;
+        const date = document.createElement("small");
+        date.textContent = item.date;
+        div.append(title, prompt, date);
+        container.appendChild(div);
+    });
+}
+
+function clearHistory() {
+    if (confirm("Delete all saved history?")) {
+        try { localStorage.removeItem("turboHistory"); } catch (e) {}
+        loadHistory();
+    }
+}
+
+/* =========================================================
+   STATUS (checks what this browser really supports)
+   ========================================================= */
+function renderStatus() {
+    const canvasOk = !!document.createElement("canvas").captureStream;
+    const recorderOk = typeof MediaRecorder !== "undefined";
+    const filterOk = "filter" in document.createElement("canvas").getContext("2d");
+
+    const rows = [
+        ["Video upload & preview", true],
+        ["Trim, crop, speed, text, fade", canvasOk],
+        ["Color filters", filterOk],
+        ["Video export", canvasOk && recorderOk],
+        ["Smart Edit (keyword prompts)", true],
+        ["🤖 AI auto subtitles (Whisper)", typeof subtitles !== "undefined" && subtitles.length ? true : "free"],
+        ["🤖 AI background (MediaPipe)", typeof segmenter !== "undefined" && segmenter ? true : "free"],
+        ["History", true],
+        ["AI text-to-video engine", null]
+    ];
+
+    document.getElementById("statusList").innerHTML = rows.map(([name, ok]) => {
+        let label, cls;
+        if (ok === null) { label = "Not connected (needs paid AI API)"; cls = "warn"; }
+        else if (ok === "free") { label = "Ready (loads on first use)"; cls = "status"; }
+        else if (ok) { label = "Ready"; cls = "status"; }
+        else { label = "Not supported in this browser (use Chrome/Edge)"; cls = "warn"; }
+        return `<div class="status-line"><span>${name}</span><span class="${cls}">${label}</span></div>`;
+    }).join("");
+}
+
+/* =========================================================
+   VIDEO EDITOR
+   ========================================================= */
+const video = document.getElementById("sourceVideo");
+const canvas = document.getElementById("previewCanvas");
+const ctx = canvas.getContext("2d");
+
+let sourceURL = null;
+let sourceName = "video";
+let previewURL = null;
+let exporting = false;
+let cancelRequested = false;
+let currentRecorder = null;
+
+const $ = id => document.getElementById(id);
+
+const FILTERS = {
+    none:      { css: "" },
+    cinematic: { css: "contrast(1.15) saturate(1.1) sepia(0.15)" },
+    bw:        { css: "grayscale(1) contrast(1.1)" },
+    vintage:   { css: "sepia(0.55) contrast(0.95) brightness(1.05) saturate(0.85)" },
+    vivid:     { css: "saturate(1.6) contrast(1.1)" },
+    warm:      { css: "sepia(0.25) saturate(1.25) hue-rotate(-10deg)" },
+    cool:      { css: "saturate(1.1) hue-rotate(15deg) brightness(1.02)" },
+    dramatic:  { css: "contrast(1.4) brightness(0.9) saturate(0.9)" }
+};
+
+function getSettings() {
+    return {
+        start: parseFloat($("trimStart").value),
+        end: parseFloat($("trimEnd").value),
+        ratio: $("editRatio").value,
+        fit: $("fitMode").value,
+        preset: $("filterPreset").value,
+        brightness: +$("brightness").value,
+        contrast: +$("contrast").value,
+        saturation: +$("saturation").value,
+        letterbox: $("letterbox").checked,
+        speed: parseFloat($("speed").value),
+        quality: parseInt($("editQuality").value, 10),
+        mute: $("muteAudio").checked,
+        fade: $("fadeInOut").checked,
+        text: $("overlayText").value.trim(),
+        textPos: $("textPos").value,
+        textSize: parseFloat($("textSize").value),
+        bgMode: $("bgMode").value,
+        bgColor: $("bgColor").value,
+        subs: $("showSubs").checked
+    };
+}
+
+/* Output size from aspect ratio + quality (short side = quality) */
+function outputSize(s, maxLong) {
+    const vw = video.videoWidth || 1280, vh = video.videoHeight || 720;
+    let rw, rh;
+    if (s.ratio === "original") { rw = vw; rh = vh; }
+    else { [rw, rh] = s.ratio.split(":").map(Number); }
+
+    const short = s.quality;
+    let w, h;
+    if (rw >= rh) { h = short; w = Math.round(short * rw / rh); }
+    else { w = short; h = Math.round(short * rh / rw); }
+
+    if (maxLong) {
+        const scale = Math.min(1, maxLong / Math.max(w, h));
+        w *= scale; h *= scale;
+    }
+    // even numbers keep video encoders happy
+    return { w: Math.round(w / 2) * 2, h: Math.round(h / 2) * 2 };
+}
+
+function filterString(s) {
+    const base = FILTERS[s.preset] ? FILTERS[s.preset].css : "";
+    const adj = `brightness(${s.brightness / 100}) contrast(${s.contrast / 100}) saturate(${s.saturation / 100})`;
+    return (base + " " + adj).trim();
+}
+
+/* Draws one frame of the edited video onto any canvas */
+function drawFrame(c, cx, s) {
+    const W = c.width, H = c.height;
+    const vw = video.videoWidth, vh = video.videoHeight;
+    cx.save();
+    cx.fillStyle = "#000";
+    cx.fillRect(0, 0, W, H);
+    if (!vw || !vh) { cx.restore(); return; }
+
+    const coverScale = Math.max(W / vw, H / vh);
+    const containScale = Math.min(W / vw, H / vh);
+    const fstr = filterString(s);
+    const src = getFrameSource(s); // video, or AI-processed frame
+
+    if (s.fit === "blur" && s.ratio !== "original") {
+        // blurred background fill
+        cx.filter = `${fstr} blur(${Math.round(W / 30)}px) brightness(0.6)`;
+        const bw = vw * coverScale, bh = vh * coverScale;
+        cx.drawImage(src, (W - bw) / 2, (H - bh) / 2, bw, bh);
+        cx.filter = fstr || "none";
+        const fw = vw * containScale, fh = vh * containScale;
+        cx.drawImage(src, (W - fw) / 2, (H - fh) / 2, fw, fh);
+    } else {
+        cx.filter = fstr || "none";
+        const scale = s.ratio === "original" ? containScale : coverScale;
+        const dw = vw * scale, dh = vh * scale;
+        cx.drawImage(src, (W - dw) / 2, (H - dh) / 2, dw, dh);
+    }
+    cx.filter = "none";
+
+    // cinematic black bars
+    if (s.letterbox) {
+        const bar = Math.round(H * 0.1);
+        cx.fillStyle = "#000";
+        cx.fillRect(0, 0, W, bar);
+        cx.fillRect(0, H - bar, W, bar);
+    }
+
+    // text overlay
+    if (s.text) {
+        const size = Math.round(Math.min(W, H) * s.textSize);
+        cx.font = `bold ${size}px Arial, sans-serif`;
+        cx.textAlign = "center";
+        cx.textBaseline = "middle";
+        let y;
+        const pad = (s.letterbox ? H * 0.1 : 0) + size * 1.2;
+        if (s.textPos === "top") y = pad;
+        else if (s.textPos === "center") y = H / 2;
+        else y = H - pad;
+        cx.lineWidth = Math.max(2, size / 8);
+        cx.strokeStyle = "rgba(0,0,0,0.85)";
+        cx.lineJoin = "round";
+        wrapText(cx, s.text, W / 2, y, W * 0.9, size * 1.15, true);
+        cx.fillStyle = "#fff";
+        wrapText(cx, s.text, W / 2, y, W * 0.9, size * 1.15, false);
+    }
+
+    // AI subtitles
+    if (s.subs && subtitles.length) {
+        const t = video.currentTime;
+        const seg = subtitles.find(x => t >= x.start && t <= x.end);
+        if (seg && seg.text.trim()) {
+            const size = Math.round(Math.min(W, H) * 0.055);
+            cx.font = `bold ${size}px Arial, sans-serif`;
+            cx.textAlign = "center";
+            cx.textBaseline = "middle";
+            const bottomGap = (s.letterbox ? H * 0.1 : 0) + size * 1.6 +
+                (s.text && s.textPos === "bottom" ? Math.min(W, H) * s.textSize * 2.2 : 0);
+            const lines = splitLines(cx, seg.text.trim(), W * 0.86);
+            const lineH = size * 1.3;
+            const blockH = lines.length * lineH;
+            const top = H - bottomGap - blockH + lineH / 2;
+            lines.forEach((l, i) => {
+                const y = top + i * lineH;
+                const tw = cx.measureText(l).width;
+                cx.fillStyle = "rgba(0,0,0,0.6)";
+                cx.fillRect(W / 2 - tw / 2 - size * 0.4, y - lineH / 2, tw + size * 0.8, lineH);
+                cx.fillStyle = "#fff";
+                cx.fillText(l, W / 2, y);
+            });
+        }
+    }
+
+    // fade in / out
+    if (s.fade) {
+        const t = video.currentTime;
+        const fadeLen = Math.min(0.8, (s.end - s.start) / 4);
+        let alpha = 0;
+        if (t < s.start + fadeLen) alpha = 1 - (t - s.start) / fadeLen;
+        else if (t > s.end - fadeLen) alpha = 1 - (s.end - t) / fadeLen;
+        alpha = Math.max(0, Math.min(1, alpha));
+        if (alpha > 0) {
+            cx.fillStyle = `rgba(0,0,0,${alpha})`;
+            cx.fillRect(0, 0, W, H);
+        }
+    }
+    cx.restore();
+}
+
+function splitLines(cx, text, maxW) {
+    const words = text.split(/\s+/);
+    const lines = [];
+    let line = "";
+    for (const w of words) {
+        const test = line ? line + " " + w : w;
+        if (cx.measureText(test).width > maxW && line) { lines.push(line); line = w; }
+        else line = test;
+    }
+    lines.push(line);
+    return lines;
+}
+
+/* =========================================================
+   FREE AI #1 — BACKGROUND (MediaPipe Selfie Segmentation)
+   Model runs in the browser. Downloaded once from Google's CDN.
+   ========================================================= */
+const MP_VERSION = "0.10.14";
+let segmenter = null;
+let segmenterLoading = null;
+let lastSegTime = -1;
+const segInput = document.createElement("canvas");   // small copy of frame for AI
+const maskCanvas = document.createElement("canvas");  // AI mask (person = opaque)
+const personCanvas = document.createElement("canvas");
+const frameCanvas = document.createElement("canvas"); // final AI-processed frame
+
+async function loadSegmenter() {
+    if (segmenter) return segmenter;
+    if (segmenterLoading) return segmenterLoading;
+    $("bgStatus").textContent = "⏳ Loading background AI (first time only)…";
+    segmenterLoading = (async () => {
+        const { FilesetResolver, ImageSegmenter } =
+            await import(`https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MP_VERSION}/vision_bundle.mjs`);
+        const fileset = await FilesetResolver.forVisionTasks(
+            `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MP_VERSION}/wasm`);
+        const modelAssetPath =
+            "https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite";
+        const make = delegate => ImageSegmenter.createFromOptions(fileset, {
+            baseOptions: { modelAssetPath, delegate },
+            runningMode: "VIDEO",
+            outputCategoryMask: false,
+            outputConfidenceMasks: true
+        });
+        try { segmenter = await make("GPU"); }
+        catch (e) { segmenter = await make("CPU"); }
+        $("bgStatus").textContent = "✅ Background AI ready.";
+        renderStatus();
+        return segmenter;
+    })().catch(err => {
+        segmenterLoading = null;
+        $("bgStatus").textContent = "❌ Could not load background AI. Check your internet and try again.";
+        $("bgMode").value = "none";
+        console.error(err);
+        throw err;
+    });
+    return segmenterLoading;
+}
+
+let segClock = 0;
+function runSegmentation() {
+    const vw = video.videoWidth, vh = video.videoHeight;
+    // AI works on a small copy (max 512px) to stay fast
+    const scale = Math.min(1, 512 / Math.max(vw, vh));
+    const sw = Math.round(vw * scale), sh = Math.round(vh * scale);
+    if (segInput.width !== sw || segInput.height !== sh) { segInput.width = sw; segInput.height = sh; }
+    segInput.getContext("2d").drawImage(video, 0, 0, sw, sh);
+
+    segClock = Math.max(segClock + 1, performance.now()); // timestamps must always increase
+    // the callback runs immediately; masks are only valid inside it
+    segmenter.segmentForVideo(segInput, segClock, result => {
+        const mask = result.confidenceMasks && result.confidenceMasks[0];
+        if (!mask) return;
+        const mw = mask.width, mh = mask.height;
+        const data = mask.getAsFloat32Array();
+
+        if (maskCanvas.width !== mw || maskCanvas.height !== mh) { maskCanvas.width = mw; maskCanvas.height = mh; }
+        const mctx = maskCanvas.getContext("2d");
+        const img = mctx.createImageData(mw, mh);
+        for (let i = 0; i < data.length; i++) {
+            img.data[i * 4 + 3] = Math.round(data[i] * 255); // alpha = "is person"
+        }
+        mctx.putImageData(img, 0, 0);
+    });
+}
+
+function getFrameSource(s) {
+    if (s.bgMode === "none" || !video.videoWidth) return video;
+    if (!segmenter) { loadSegmenter().then(renderPreview).catch(() => {}); return video; }
+
+    const vw = video.videoWidth, vh = video.videoHeight;
+    const scale = Math.min(1, 1280 / Math.max(vw, vh));
+    const fw = Math.round(vw * scale), fh = Math.round(vh * scale);
+    [frameCanvas, personCanvas].forEach(c => { if (c.width !== fw || c.height !== fh) { c.width = fw; c.height = fh; } });
+
+    // only run the AI when the video frame changed
+    if (video.currentTime !== lastSegTime || !maskCanvas.width) {
+        try { runSegmentation(); } catch (e) { console.error(e); return video; }
+        lastSegTime = video.currentTime;
+    }
+
+    // 1) person only
+    const pctx = personCanvas.getContext("2d");
+    pctx.globalCompositeOperation = "source-over";
+    pctx.clearRect(0, 0, fw, fh);
+    pctx.drawImage(video, 0, 0, fw, fh);
+    pctx.globalCompositeOperation = "destination-in";
+    pctx.filter = "blur(2px)"; // soft edges
+    pctx.drawImage(maskCanvas, 0, 0, fw, fh);
+    pctx.filter = "none";
+    pctx.globalCompositeOperation = "source-over";
+
+    // 2) new background
+    const fctx = frameCanvas.getContext("2d");
+    if (s.bgMode === "blur") {
+        fctx.filter = `blur(${Math.round(fw / 50)}px)`;
+        fctx.drawImage(video, -10, -10, fw + 20, fh + 20);
+        fctx.filter = "none";
+    } else {
+        fctx.fillStyle = s.bgColor;
+        fctx.fillRect(0, 0, fw, fh);
+    }
+    // 3) person on top
+    fctx.drawImage(personCanvas, 0, 0);
+    return frameCanvas;
+}
+
+/* =========================================================
+   FREE AI #2 — AUTO SUBTITLES (Whisper via Transformers.js)
+   Model runs in the browser. Downloaded once from Hugging Face.
+   ========================================================= */
+const TRANSFORMERS_URL = "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.0.2";
+let subtitles = [];          // [{start, end, text}]
+let sourceFile = null;
+const whisperCache = {};
+
+async function getWhisper(modelId) {
+    if (whisperCache[modelId]) return whisperCache[modelId];
+    const { pipeline } = await import(TRANSFORMERS_URL);
+    const files = {};
+    whisperCache[modelId] = pipeline("automatic-speech-recognition", modelId, {
+        progress_callback: p => {
+            if (p.status === "progress" && p.file) {
+                files[p.file] = p.progress || 0;
+                const vals = Object.values(files);
+                const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
+                $("subStatus").textContent = `⏳ Downloading Whisper AI model… ${avg.toFixed(0)}% (first time only)`;
+            }
+        }
+    });
+    try { return await whisperCache[modelId]; }
+    catch (e) { delete whisperCache[modelId]; throw e; }
+}
+
+async function extractAudio16k(file) {
+    const buf = await file.arrayBuffer();
+    const ac = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
+    try {
+        const audio = await ac.decodeAudioData(buf);
+        if (audio.numberOfChannels === 1) return audio.getChannelData(0);
+        // mix stereo to mono
+        const a = audio.getChannelData(0), b = audio.getChannelData(1);
+        const mono = new Float32Array(a.length);
+        for (let i = 0; i < a.length; i++) mono[i] = (a[i] + b[i]) / 2;
+        return mono;
+    } finally { ac.close(); }
+}
+
+async function generateSubtitles(fromPrompt) {
+    if (!sourceFile) { alert("Please upload a video first."); return; }
+    const lang = $("subLang").value;
+    const task = $("subTask").value;
+    const modelId = lang === "en" && task === "transcribe" ? "onnx-community/whisper-tiny.en" : "onnx-community/whisper-base";
+
+    $("subBtn").disabled = true;
+    try {
+        $("subStatus").textContent = "⏳ Reading audio from video…";
+        let audio;
+        try { audio = await extractAudio16k(sourceFile); }
+        catch (e) { throw new Error("This video has no sound I can read."); }
+
+        const asr = await getWhisper(modelId);
+        $("subStatus").textContent = `⏳ AI is listening… (about ${Math.ceil(audio.length / 16000 / 10)}–${Math.ceil(audio.length / 16000 / 4)}s for this video)`;
+
+        const opts = { chunk_length_s: 30, stride_length_s: 5, return_timestamps: true };
+        if (modelId !== "onnx-community/whisper-tiny.en") {
+            opts.task = task;
+            if (lang !== "auto" && lang !== "en") opts.language = lang;
+            if (lang === "en") opts.language = "english";
+        }
+        const out = await asr(audio, opts);
+        const dur = video.duration || audio.length / 16000;
+
+        subtitles = (out.chunks || [])
+            .map(c => ({
+                start: c.timestamp[0] ?? 0,
+                end: c.timestamp[1] ?? dur,
+                text: (c.text || "").trim()
+            }))
+            .filter(c => c.text && !/^\[.*\]$/.test(c.text)); // drop [Music] etc.
+
+        if (!subtitles.length && out.text && out.text.trim()) {
+            subtitles = [{ start: 0, end: dur, text: out.text.trim() }];
+        }
+
+        renderSubList();
+        $("showSubs").checked = true;
+        $("subStatus").textContent = subtitles.length
+            ? `✅ ${subtitles.length} subtitle lines created. You can edit any line below.`
+            : "No speech was found in this video.";
+        renderPreview();
+        renderStatus();
+        if (subtitles.length) saveHistory("AI Subtitles", `${sourceName}: ${subtitles.length} lines (${lang}, ${task})`);
+    } catch (e) {
+        console.error(e);
+        $("subStatus").textContent = "❌ " + (e.message && e.message.includes("no sound")
+            ? e.message
+            : "Subtitle AI failed. Check your internet connection and try again (Chrome/Edge recommended).");
+    } finally {
+        $("subBtn").disabled = false;
+    }
+}
+
+function renderSubList() {
+    const list = $("subList");
+    list.innerHTML = "";
+    subtitles.forEach((seg, i) => {
+        const row = document.createElement("div");
+        row.className = "sub-row";
+        const time = document.createElement("small");
+        time.textContent = `${seg.start.toFixed(1)}–${seg.end.toFixed(1)}s`;
+        time.style.cursor = "pointer";
+        time.title = "Jump here";
+        time.onclick = () => { video.currentTime = seg.start + 0.01; };
+        const input = document.createElement("input");
+        input.value = seg.text;
+        input.oninput = () => { subtitles[i].text = input.value; renderPreview(); };
+        row.append(time, input);
+        list.appendChild(row);
+    });
+    $("srtBtn").classList.toggle("hidden", subtitles.length === 0);
+}
+
+function srtTime(t) {
+    const ms = Math.round(t * 1000);
+    const h = Math.floor(ms / 3600000), m = Math.floor(ms / 60000) % 60, s = Math.floor(ms / 1000) % 60;
+    const pad = (n, l = 2) => String(n).padStart(l, "0");
+    return `${pad(h)}:${pad(m)}:${pad(s)},${pad(ms % 1000, 3)}`;
+}
+
+function downloadSRT() {
+    const srt = subtitles.map((s, i) => `${i + 1}\n${srtTime(s.start)} --> ${srtTime(s.end)}\n${s.text}\n`).join("\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([srt], { type: "text/plain" }));
+    a.download = `${sourceName}.srt`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+function wrapText(cx, text, x, y, maxW, lineH, stroke) {
+    const words = text.split(/\s+/);
+    const lines = [];
+    let line = "";
+    for (const w of words) {
+        const test = line ? line + " " + w : w;
+        if (cx.measureText(test).width > maxW && line) { lines.push(line); line = w; }
+        else line = test;
+    }
+    lines.push(line);
+    const startY = y - ((lines.length - 1) * lineH) / 2;
+    lines.forEach((l, i) => {
+        if (stroke) cx.strokeText(l, x, startY + i * lineH);
+        else cx.fillText(l, x, startY + i * lineH);
+    });
+}
+
+/* ---------- Preview loop ---------- */
+function resizePreview() {
+    const s = getSettings();
+    const { w, h } = outputSize(s, 720);
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+}
+
+function renderPreview() {
+    if (exporting) return;
+    resizePreview();
+    drawFrame(canvas, ctx, getSettings());
+}
+
+function previewLoop() {
+    if (!exporting && !video.paused) {
+        const s = getSettings();
+        if (video.currentTime >= s.end) {
+            video.pause();
+            video.currentTime = s.start;
+            $("playBtn").textContent = "▶ PLAY";
+        }
+        renderPreview();
+        updateTimeLabel();
+    }
+    requestAnimationFrame(previewLoop);
+}
+requestAnimationFrame(previewLoop);
+
+function updateTimeLabel() {
+    $("timeLabel").textContent = `${video.currentTime.toFixed(1)}s / ${(video.duration || 0).toFixed(1)}s`;
+}
+
+function togglePlay() {
+    if (!video.src || exporting) return;
+    const s = getSettings();
+    if (video.paused) {
+        if (video.currentTime < s.start || video.currentTime >= s.end) video.currentTime = s.start;
+        video.playbackRate = s.speed;
+        video.muted = s.mute;
+        video.play();
+        $("playBtn").textContent = "⏸ PAUSE";
+    } else {
+        video.pause();
+        $("playBtn").textContent = "▶ PLAY";
+    }
+}
+
+function restartPreview() {
+    if (!video.src || exporting) return;
+    video.currentTime = getSettings().start;
+}
+
+video.addEventListener("seeked", () => { renderPreview(); updateTimeLabel(); });
+video.addEventListener("pause", () => { if (!exporting) $("playBtn").textContent = "▶ PLAY"; });
+
+/* ---------- Load video ---------- */
+$("referenceVideo").addEventListener("change", () => {
+    const file = $("referenceVideo").files[0];
+    if (!file) return;
+    if (file.size > 500 * 1024 * 1024) {
+        alert("Please select a video smaller than 500 MB.");
+        return;
+    }
+    if (sourceURL) URL.revokeObjectURL(sourceURL);
+    sourceURL = URL.createObjectURL(file);
+    sourceName = file.name.replace(/\.[^.]+$/, "") || "video";
+    sourceFile = file;
+    subtitles = [];
+    renderSubList();
+    $("subStatus").textContent = "";
+    lastSegTime = -1;
+    video.src = sourceURL;
+    video.load();
+});
+
+video.addEventListener("loadedmetadata", () => {
+    const d = video.duration;
+    ["trimStart", "trimEnd"].forEach(id => { $(id).max = d.toFixed(1); });
+    $("trimStart").value = 0;
+    $("trimEnd").value = d.toFixed(1);
+    updateLabels();
+    $("editorArea").classList.remove("hidden");
+    video.currentTime = Math.min(0.1, d / 2);
+});
+
+/* ---------- Controls ---------- */
+function updateLabels() {
+    $("trimStartVal").textContent = parseFloat($("trimStart").value).toFixed(1) + "s";
+    $("trimEndVal").textContent = parseFloat($("trimEnd").value).toFixed(1) + "s";
+    $("brightnessVal").textContent = $("brightness").value + "%";
+    $("contrastVal").textContent = $("contrast").value + "%";
+    $("saturationVal").textContent = $("saturation").value + "%";
+}
+
+["trimStart", "trimEnd"].forEach(id => $(id).addEventListener("input", () => {
+    let a = parseFloat($("trimStart").value), b = parseFloat($("trimEnd").value);
+    if (b - a < 0.5) {
+        if (id === "trimStart") $("trimStart").value = Math.max(0, b - 0.5);
+        else $("trimEnd").value = Math.min(video.duration, a + 0.5);
+    }
+    updateLabels();
+    if (video.src) video.currentTime = parseFloat($(id).value);
+}));
+
+["editRatio", "fitMode", "filterPreset", "brightness", "contrast", "saturation",
+ "letterbox", "overlayText", "textPos", "textSize", "fadeInOut", "editQuality",
+ "bgColor", "showSubs"]
+    .forEach(id => $(id).addEventListener("input", () => { updateLabels(); renderPreview(); }));
+
+$("bgMode").addEventListener("change", () => {
+    if ($("bgMode").value !== "none") loadSegmenter().then(renderPreview).catch(() => {});
+    renderPreview();
+});
+
+$("speed").addEventListener("change", () => { video.playbackRate = getSettings().speed; });
+$("muteAudio").addEventListener("change", () => { video.muted = getSettings().mute; });
+
+function resetEdits() {
+    $("editRatio").value = "original";
+    $("fitMode").value = "cover";
+    $("filterPreset").value = "none";
+    $("brightness").value = 100;
+    $("contrast").value = 100;
+    $("saturation").value = 100;
+    $("letterbox").checked = false;
+    $("speed").value = "1";
+    $("muteAudio").checked = false;
+    $("fadeInOut").checked = false;
+    $("overlayText").value = "";
+    $("textPos").value = "bottom";
+    $("textSize").value = "0.07";
+    $("bgMode").value = "none";
+    if (video.duration) { $("trimStart").value = 0; $("trimEnd").value = video.duration.toFixed(1); }
+    $("appliedChips").innerHTML = "";
+    updateLabels();
+    renderPreview();
+}
+
+/* =========================================================
+   SMART EDIT — turns your text into editor settings
+   ========================================================= */
+function applySmartPrompt() {
+    if (!video.src) { alert("Please upload a video first."); return; }
+    const raw = $("editPrompt").value.trim();
+    if (!raw) { alert("Describe the changes you want."); return; }
+    const p = raw.toLowerCase();
+    const applied = [];
+    const has = (...words) => words.some(w => p.includes(w));
+
+    // look
+    const looks = [
+        [["black and white", "black & white", "b&w", "grayscale", "greyscale", "monochrome"], "bw", "Black & White"],
+        [["vintage", "retro", "old film", "old-school"], "vintage", "Vintage"],
+        [["cinematic", "movie", "film look"], "cinematic", "Cinematic"],
+        [["dramatic", "moody", "intense"], "dramatic", "Dramatic"],
+        [["vivid", "colorful", "colourful", "vibrant", "pop"], "vivid", "Vivid"],
+        [["warm", "golden", "sunset"], "warm", "Warm"],
+        [["cool", "cold", "blue tone"], "cool", "Cool"]
+    ];
+    for (const [words, preset, label] of looks) {
+        if (has(...words)) { $("filterPreset").value = preset; applied.push(label + " look"); break; }
+    }
+    if (has("cinematic", "black bars", "letterbox", "widescreen")) { $("letterbox").checked = true; applied.push("Black bars"); }
+    if (has("brighter", "bright", "lighten")) { $("brightness").value = 120; applied.push("Brighter"); }
+    if (has("darker", "dark", "dim")) { $("brightness").value = 82; applied.push("Darker"); }
+    if (has("high contrast", "more contrast", "sharp")) { $("contrast").value = 125; applied.push("More contrast"); }
+
+    // format
+    if (has("reel", "short", "tiktok", "vertical", "9:16", "story", "stories")) {
+        $("editRatio").value = "9:16"; applied.push("9:16 vertical");
+    } else if (has("youtube", "16:9", "landscape", "horizontal")) {
+        $("editRatio").value = "16:9"; applied.push("16:9 landscape");
+    } else if (has("square", "1:1", "instagram post")) {
+        $("editRatio").value = "1:1"; applied.push("1:1 square");
+    }
+    if (has("don't crop", "dont crop", "no crop", "without cropping")) {
+        $("fitMode").value = "blur"; applied.push("Fit without cropping");
+    }
+
+    // AI features
+    if (has("blur background", "blur the background", "background blur", "blurred background", "portrait mode")) {
+        $("bgMode").value = "blur"; applied.push("🤖 AI background blur");
+        loadSegmenter().then(renderPreview).catch(() => {});
+    } else if (has("remove background", "remove the background", "green screen", "change background", "replace background")) {
+        $("bgMode").value = "color"; applied.push("🤖 AI background replace");
+        loadSegmenter().then(renderPreview).catch(() => {});
+    }
+    const wantSubs = has("subtitle", "caption", "transcribe");
+    if (wantSubs) {
+        if (has("translate", "in english")) $("subTask").value = "translate";
+        for (const l of ["hindi", "tamil", "telugu", "bengali", "marathi"]) {
+            if (p.includes(l)) { $("subLang").value = l; break; }
+        }
+        applied.push("🤖 AI subtitles");
+    }
+
+    // speed
+    if (has("slow motion", "slow-mo", "slowmo", "slow mo", "slower")) { $("speed").value = "0.5"; applied.push("Slow motion 0.5x"); }
+    else if (has("2x", "double speed", "very fast", "timelapse", "time lapse")) { $("speed").value = "2"; applied.push("Speed 2x"); }
+    else if (has("fast", "faster", "speed up")) { $("speed").value = "1.5"; applied.push("Speed 1.5x"); }
+
+    // sound & transitions
+    if (has("mute", "no sound", "no audio", "remove sound", "remove audio", "silent")) { $("muteAudio").checked = true; applied.push("Muted"); }
+    if (has("fade", "smooth transition", "transitions")) { $("fadeInOut").checked = true; applied.push("Fade in/out"); }
+
+    // text: text 'Hello', title "Hello", caption: Hello
+    const m = raw.match(/(?:text|title|caption|heading)\s*[:=]?\s*["'“‘]([^"'”’]+)["'”’]/i);
+    if (m) {
+        $("overlayText").value = m[1];
+        applied.push(`Text "${m[1]}"`);
+        if (/\b(top)\b/i.test(raw)) $("textPos").value = "top";
+        else if (/\b(center|centre|middle)\b/i.test(raw)) $("textPos").value = "center";
+    }
+
+    // trim: "first 10 seconds" / "last 5 seconds"
+    const first = p.match(/first\s+(\d+(?:\.\d+)?)\s*(?:s|sec|secs|seconds)\b/);
+    const last = p.match(/last\s+(\d+(?:\.\d+)?)\s*(?:s|sec|secs|seconds)\b/);
+    if (first) {
+        $("trimStart").value = 0;
+        $("trimEnd").value = Math.min(video.duration, parseFloat(first[1])).toFixed(1);
+        applied.push(`Keep first ${first[1]}s`);
+    } else if (last) {
+        $("trimEnd").value = video.duration.toFixed(1);
+        $("trimStart").value = Math.max(0, video.duration - parseFloat(last[1])).toFixed(1);
+        applied.push(`Keep last ${last[1]}s`);
+    }
+
+    const chips = $("appliedChips");
+    chips.innerHTML = "";
+    if (applied.length === 0) {
+        chips.innerHTML = "<span class='muted'>No known keywords found. Try words like cinematic, reels, slow motion, fade, text 'Hello'.</span>";
+    } else {
+        applied.forEach(a => {
+            const c = document.createElement("span");
+            c.className = "chip";
+            c.textContent = "✓ " + a;
+            chips.appendChild(c);
+        });
+    }
+
+    video.playbackRate = getSettings().speed;
+    video.muted = getSettings().mute;
+    updateLabels();
+    renderPreview();
+    saveHistory("Smart Edit", raw);
+    if (wantSubs) generateSubtitles();
+}
+
+/* =========================================================
+   EXPORT (canvas + MediaRecorder, all in the browser)
+   ========================================================= */
+function pickMimeType() {
+    const types = [
+        "video/mp4;codecs=avc1.42E01E,mp4a.40.2",
+        "video/mp4;codecs=avc1.4D401F,mp4a.40.2",
+        "video/mp4;codecs=avc1,opus",
+        "video/webm;codecs=vp9,opus",
+        "video/webm;codecs=vp8,opus",
+        "video/webm"
+    ];
+    return types.find(t => MediaRecorder.isTypeSupported(t)) || "";
+}
+
+function setExportUI(on) {
+    exporting = on;
+    $("exportBtn").disabled = on;
+    $("cancelBtn").classList.toggle("hidden", !on);
+    $("referenceVideo").disabled = on;
+}
+
+function cancelExport() {
+    cancelRequested = true;
+    if (currentRecorder && currentRecorder.state !== "inactive") currentRecorder.stop();
+    video.pause();
+}
+
+async function exportVideo() {
+    if (!video.src) { alert("Please upload a video first."); return; }
+    if (typeof MediaRecorder === "undefined" || !canvas.captureStream) {
+        alert("Your browser can't export video. Please use Chrome or Edge on a computer.");
+        return;
+    }
+
+    const s = getSettings();
+    const mime = pickMimeType();
+    const { w, h } = outputSize(s);
+
+    const exportCanvas = document.createElement("canvas");
+    exportCanvas.width = w;
+    exportCanvas.height = h;
+    const ecx = exportCanvas.getContext("2d");
+
+    const stream = exportCanvas.captureStream(30);
+
+    // audio: route the video's sound into the recording
+    let audioCtx = null;
+    if (!s.mute) {
+        try {
+            if (!video._audioSource) {
+                video._audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                video._audioSource = video._audioCtx.createMediaElementSource(video);
+                video._audioDest = video._audioCtx.createMediaStreamDestination();
+                video._audioSource.connect(video._audioDest);
+                video._audioSource.connect(video._audioCtx.destination);
+            }
+            audioCtx = video._audioCtx;
+            await audioCtx.resume();
+            video._audioDest.stream.getAudioTracks().forEach(t => stream.addTrack(t));
+        } catch (e) {
+            console.warn("Audio capture failed, exporting without sound.", e);
+        }
+    }
+
+    const chunks = [];
+    const bitrate = w * h * 30 * 0.12; // ~ good quality
+    const recorder = new MediaRecorder(stream, mime ? { mimeType: mime, videoBitsPerSecond: Math.round(bitrate) } : undefined);
+    currentRecorder = recorder;
+    recorder.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+
+    cancelRequested = false;
+    setExportUI(true);
+    $("exportStatus").textContent = `Rendering ${w}×${h}… keep this tab open.`;
+    $("progressBar").style.width = "0%";
+
+    // go to start
+    video.pause();
+    video.currentTime = s.start;
+    await new Promise(r => video.addEventListener("seeked", r, { once: true }));
+    video.playbackRate = s.speed;
+    video.muted = false;
+    video.volume = s.mute ? 0 : 1;
+
+    const finished = new Promise(resolve => { recorder.onstop = resolve; });
+    recorder.start(250);
+    await video.play();
+    $("playBtn").textContent = "⏸ RENDERING";
+
+    const total = s.end - s.start;
+    await new Promise(resolve => {
+        function step() {
+            if (cancelRequested || recorder.state === "inactive") return resolve();
+            drawFrame(exportCanvas, ecx, s);
+            // mirror to the preview so the user can watch
+            ctx.drawImage(exportCanvas, 0, 0, canvas.width, canvas.height);
+            const done = (video.currentTime - s.start) / total;
+            $("progressBar").style.width = Math.min(100, done * 100).toFixed(1) + "%";
+            if (video.currentTime >= s.end || video.ended) return resolve();
+            requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+    });
+
+    video.pause();
+    if (recorder.state !== "inactive") recorder.stop();
+    await finished;
+    stream.getVideoTracks().forEach(t => t.stop());
+    video.muted = s.mute;
+    video.volume = 1;
+    currentRecorder = null;
+    setExportUI(false);
+    $("playBtn").textContent = "▶ PLAY";
+
+    if (cancelRequested) {
+        $("exportStatus").textContent = "Export cancelled.";
+        $("progressBar").style.width = "0%";
+        return;
+    }
+
+    const type = (mime || "video/webm").split(";")[0];
+    const ext = type.includes("mp4") ? "mp4" : "webm";
+    const blob = new Blob(chunks, { type });
+    showOutput(blob, `${sourceName}-turbo-edit.${ext}`);
+
+    $("progressBar").style.width = "100%";
+    $("exportStatus").textContent = `✅ Done! ${(blob.size / 1024 / 1024).toFixed(1)} MB ${ext.toUpperCase()}, scroll down to Video Preview to watch or download.`;
+    saveHistory("Video Export", `${sourceName} → ${w}×${h}, ${s.preset} look, ${s.speed}x speed${s.text ? `, text "${s.text}"` : ""}`);
+    $("outputVideo").scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+/* =========================================================
+   OUTPUT PREVIEW
+   ========================================================= */
+function showOutput(blobOrFile, filename) {
+    if (previewURL) URL.revokeObjectURL(previewURL);
+    previewURL = URL.createObjectURL(blobOrFile);
+    const out = $("outputVideo");
+    out.src = previewURL;
+    out.classList.remove("hidden");
+    const link = $("downloadLink");
+    link.href = previewURL;
+    link.download = filename;
+    link.classList.remove("hidden");
+}
+
+function previewVideo() {
+    const file = $("previewFile").files[0];
+    if (!file) { alert("Please select a video to preview."); return; }
+    showOutput(file, file.name);
+}
+
+/* =========================================================
+   TEXT TO VIDEO + RANDOM IDEAS (prompt saving until an AI API is connected)
+   ========================================================= */
+const randomPrompts = [
+    "A Lamborghini driving through a futuristic neon city at night, cinematic camera movement.",
+    "An astronaut discovering an unknown planet with beautiful landscapes.",
+    "A cinematic waterfall surrounded by a magical forest.",
+    "A futuristic city with flying cars and glowing skyscrapers.",
+    "A professional superhero movie trailer with dramatic lighting.",
+    "A beautiful sunset over the ocean with cinematic aerial shots.",
+    "A cyberpunk street with rain, neon signs and realistic reflections.",
+    "A wildlife documentary showing a tiger walking through a jungle."
+];
+
+function generateText() {
+    const prompt = $("textPrompt").value.trim();
+    if (!prompt) { alert("Please enter a video description."); return; }
+    saveHistory("Text to Video prompt", `${prompt} [${$("quality").value}, ${$("ratio").value}]`);
+    alert("Prompt saved to History.\n\nTo actually generate video from text, an AI video API (like Replicate, Runway or Veo) must be connected through a Netlify Function.");
+}
+
+function randomVideo() {
+    $("randomPrompt").value = randomPrompts[Math.floor(Math.random() * randomPrompts.length)];
+}
+
+function saveRandom() {
+    const prompt = $("randomPrompt").value.trim();
+    if (!prompt) { alert("Generate a random idea first."); return; }
+    saveHistory("Random Video idea", prompt);
+}
+
+function useRandomInTextToVideo() {
+    const prompt = $("randomPrompt").value.trim();
+    if (!prompt) { alert("Generate a random idea first."); return; }
+    $("textPrompt").value = prompt;
+    $("textPrompt").scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+/* ========================================================= */
+if (sessionStorage.getItem("turboUnlocked") === "yes") {
+    showStudio();
+}
+</script>
+
+</body>
+</html>
